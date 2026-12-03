@@ -4,9 +4,9 @@
 
 ECE 287 Final Project, Fall 2026 · Michael Vogt and Josh Ward
 
-![Fret Hero's rules page on the monitor, with the DE1-SoC board in front](LINK-IMG_2836)
+<img src="https://github.com/user-attachments/assets/0ccf88de-e22f-4d30-89b0-073e1eb4010f" alt="Fret Hero's rules page on the monitor, with the DE1-SoC board in front" width="380">
 
-*The rules page on the monitor, with the DE1-SoC board in front. Demo video: see [Pictures and Video](#6-pictures-and-video).*
+*The rules page on the monitor, with the DE1-SoC board in front. [Watch the demo video](https://youtube.com/shorts/npopjniJcqc).*
 
 ## Contents
 
@@ -251,7 +251,7 @@ We tested every feature on the board, and all of them work:
 - Results screen, pause and reset
 - The melody plays in time with the notes and mutes after a miss
 
-![Results screen: SONG COMPLETE, score 018300, best streak 0028, notes hit 72%](LINK-IMG_2838)
+<img src="https://github.com/user-attachments/assets/8e8039fc-730a-4e96-9ccf-c589dbb4d2fe" alt="Results screen: SONG COMPLETE, score 018300, best streak 0028, notes hit 72%" width="380">
 
 *Figure 3. The results screen after one of our runs: 18,300 points, a best streak of 28, and 72% of notes hit.*
 
@@ -329,15 +329,17 @@ The key decision was to drive everything from one song-position counter. The ren
 
 ## 6. Pictures and Video
 
-**Demo video:** [Fret Hero demo on YouTube](LINK-YOUTUBE)
+**Demo video:** [Fret Hero demo on YouTube](https://youtube.com/shorts/npopjniJcqc)
 
-![Rules page on the monitor, with the DE1-SoC board in front](LINK-IMG_2836)
+[![Fret Hero demo video](https://img.youtube.com/vi/npopjniJcqc/0.jpg)](https://youtube.com/shorts/npopjniJcqc)
+
+<img src="https://github.com/user-attachments/assets/0ccf88de-e22f-4d30-89b0-073e1eb4010f" alt="Rules page on the monitor, with the DE1-SoC board in front" width="380">
 
 *Figure 4. The rules page, shown after power-up or reset. The DE1-SoC board is in front of the monitor.*
 
-![IMG_2835](LINK-IMG_2835)
+<img src="https://github.com/user-attachments/assets/d9fe41f0-30de-470c-8f9e-be17f9363a3a" alt="Gameplay paused: notes in the four lanes, score 7600, rock meter about half full" width="560">
 
-*Figure 5. CAPTION-IMG_2835*
+*Figure 5. Gameplay, paused. Notes are coming down the four lanes, the yellow and blue frets are held, the score is 7,600, the rock meter is about half full, and the background music notes drift at the sides.*
 
 The results screen is shown in Figure 3 in [Results](#4-results).
 
@@ -366,13 +368,3 @@ The results screen is shown in Figure 3 in [Results](#4-results).
 ### Music
 
 All four songs are in the public domain: *Ode to Joy* (Beethoven, 1824), *Für Elise* (Beethoven, 1810), *In the Hall of the Mountain King* (Grieg, 1875) and *Flight of the Bumblebee* (Rimsky-Korsakov, 1900). The charts are our own simplified arrangements.
-
-<!--
-Before publishing, replace every LINK-... placeholder on this page:
-  LINK-IMG_2836, LINK-IMG_2835, LINK-IMG_2838:
-    1. On GitHub, open any issue in the repo and drag the photo into the comment box.
-    2. GitHub inserts a line like ![IMG_2836](https://github.com/user-attachments/assets/...).
-    3. Copy only the https://... address and paste it over the matching LINK-... text.
-       You don't need to post the issue.
-  LINK-YOUTUBE: the address of the unlisted YouTube video.
--->
