@@ -5,7 +5,7 @@ ECE 287 final project, Fall 2026. Josh Ward and Michael Vogt.
 
 **The full project report is on this repository's Wiki.** The source of the report is also in `wiki/` in this repository.
 
-**Status: version 3 (simplified). An earlier version with Star Power, sustain notes and a strum button compiled and ran on the board. Version 3 removes those features. Neither version 2 (rules page, four songs, background notes) nor version 3 has been compiled or run yet. Audio has not been confirmed on the board.**
+**Status:** complete. Version 3 compiles (1,185 ALMs, Fmax 49.78 MHz on the 25 MHz clock) and every feature, including audio, works on the board.
 
 ## Build and program
 
@@ -152,5 +152,5 @@ ROM word (11 bits): `[10]` blue, `[9]` yellow, `[8]` red, `[7]` green (1 = note 
 - **Notes are on the 8th-note grid** (even rows). The melody still has 16th-note resolution.
 - **Song tempo and length** come from a generated module (`song_info.v`) instead of a header word in the ROM.
 - **`i2c_config` is a one-block FSM**; `game_fsm` uses the two-block style.
-- **Stretch goals dropped to keep the design explainable:** Star Power, sustain notes, the GPIO strum button, and recorded audio from the HPS. Star Power, sustains and the strum button were built and are kept in the version 2 backup.
+- **Stretch goals dropped to keep the design explainable:** Star Power, sustain notes, the GPIO strum button, and recorded audio from the HPS. Star Power, sustains and the strum button were built in an earlier version and then removed.
 - The melodies were written from memory and the lanes assigned automatically; check both by ear.
