@@ -5,8 +5,8 @@
 // RUBRIC: core of the "challenging algorithm".
 //
 // PURPOSE
-//   Keeps the song position. The notes on screen, the hit judging and the
-//   melody ALL read this one counter, so they cannot drift apart.
+//   Keeps the song position. The notes on screen and the hit judging BOTH
+//   read this one counter, so they cannot drift apart.
 //
 // UNITS
 //   A chart ROW is one 16th note. Each row is split into 32 TICKS, so

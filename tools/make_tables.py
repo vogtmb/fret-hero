@@ -6,19 +6,12 @@ Run from anywhere:   python3 tools/make_tables.py
 
 Writes into data/:
   font.mem    8x8 character shapes for font_rom.v   (1024 bytes)
-  sine.mem    64-entry sine wave for tone_gen.v     (12-bit signed)
-  tuning.mem  128 tuning words for tone_gen.v       (24-bit), one per MIDI note
 
-You only need to re-run this if you change the font or the audio sample rate.
+You only need to re-run this if you change the font.
 """
-import math
 import os
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
-
-# The audio sample rate is the 25 MHz clock divided by 512 (see audio_dac_if.v).
-SAMPLE_RATE = 25_000_000 / 512          # 48828.125 Hz
-PHASE_BITS = 24                         # width of tone_gen's phase accumulator
 
 # ---------------------------------------------------------------------------
 # Font: each character is 7 rows of 5 dots ('#' = on). It is placed in an
@@ -33,6 +26,7 @@ GLYPHS = {
     ".": [".....", ".....", ".....", ".....", ".....", ".##..", ".##.."],
     ",": [".....", ".....", ".....", ".....", ".##..", "..#..", ".#..."],
     "-": [".....", ".....", ".....", "#####", ".....", ".....", "....."],
+    "/": ["....#", "....#", "...#.", "..#..", ".#...", "#....", "#...."],
     ">": ["#....", ".#...", "..#..", "...#.", "..#..", ".#...", "#...."],
     "0": [".###.", "#...#", "#..##", "#.#.#", "##..#", "#...#", ".###."],
     "1": ["..#..", ".##..", "..#..", "..#..", "..#..", "..#..", ".###."],
@@ -90,24 +84,7 @@ def make_font():
             f.write("%02x\n" % byte)
 
 
-def make_sine():
-    with open(os.path.join(DATA_DIR, "sine.mem"), "w") as f:
-        for i in range(64):
-            v = int(round(2047 * math.sin(2 * math.pi * i / 64)))
-            f.write("%03x\n" % (v & 0xFFF))        # 12-bit two's complement
-
-
-def make_tuning():
-    with open(os.path.join(DATA_DIR, "tuning.mem"), "w") as f:
-        for note in range(128):
-            freq = 440.0 * 2 ** ((note - 69) / 12)  # MIDI 69 = A4 = 440 Hz
-            word = int(round(freq * (1 << PHASE_BITS) / SAMPLE_RATE))
-            f.write("%06x\n" % word)
-
-
 if __name__ == "__main__":
     os.makedirs(DATA_DIR, exist_ok=True)
     make_font()
-    make_sine()
-    make_tuning()
-    print("wrote font.mem, sine.mem, tuning.mem to", os.path.normpath(DATA_DIR))
+    print("wrote font.mem to", os.path.normpath(DATA_DIR))

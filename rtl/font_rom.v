@@ -9,7 +9,7 @@
 //   tools/make_tables.py into data/font.mem.
 //
 // ADDRESS  {ASCII code [6:0], row [2:0]}   e.g. "A" = 0x41, rows 0..7
-// Characters defined: space ! % : > 0-9 A-Z and lower-case x.
+// Characters defined: space ! % / : > 0-9 A-Z and lower-case x.
 // Anything else reads as blank.
 //
 // Asynchronous read (no clock): the answer appears in the same clock cycle,

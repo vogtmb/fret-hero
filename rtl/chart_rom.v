@@ -12,15 +12,15 @@
 //   [9]     yellow note
 //   [8]     red note
 //   [7]     green note          so word[7 + L] = "lane L has a note"
-//   [6:0]   melody pitch: 0 = silence, 1..126 = MIDI note number (60 = C4),
-//           127 = keep holding the previous note
+//   [6:0]   melody pitch written by the chart tool. Not used by the
+//           hardware yet; it is there so sound can be added later.
 //
 // TIMING
 //   Synchronous read: q shows the word for 'addr' ONE CLOCK after addr
 //   changes. (This is what lets Quartus use a block RAM instead of logic.)
 //
-// The design uses three copies of this ROM (renderer, judge, melody) so that
-// each reader can look at a different row without taking turns.
+// The design uses two copies of this ROM (renderer, judge) so that each
+// reader can look at a different row without taking turns.
 // ============================================================================
 module chart_rom (
     input  wire        clk,

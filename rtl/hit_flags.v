@@ -10,7 +10,7 @@
 //
 // PORTS
 //   clk     in   clock
-//   we      in   write enable (hit checker, or the clear sweep at song start)
+//   we      in   write enable (hit checker, or the clear sweep on the title screen)
 //   waddr   in   row to write
 //   wdata   in   new 4-bit flag word for that row
 //   raddr   in   row the renderer is asking about

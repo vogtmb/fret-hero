@@ -1,6 +1,6 @@
 // ============================================================================
 // Generated with AI assistance (Claude, Anthropic); see Citations on the project wiki.
-// hit_checker.v  --  decides hit / miss / wrong press
+// hit_checker.v  --  decides hit or miss
 // ----------------------------------------------------------------------------
 // RUBRIC: part of the "challenging algorithm".
 //
@@ -24,14 +24,14 @@
 //   the default 20 gives about +/-94 ms at 100 BPM and +/-72 ms at 130 BPM.
 //
 // RULES
-//   HIT        a fret is pressed inside the window, the candidate row has a
-//              note in that lane, and that note was not already hit.
-//   MISS       the window closes and a note in it was never hit.
-//   WRONG      a press that hits nothing. Breaks the streak only.
+//   HIT    a fret is pressed inside the window, the candidate row has a note
+//          in that lane, and that note was not already hit.
+//   MISS   the window closes and a note in it was never hit.
+//   A press that hits nothing is simply ignored.
 //
 // PORTS
 //   clk, rst      in   clock, synchronous reset
-//   clear         in   song is starting: forget everything
+//   clear         in   1 = forget everything (held on the title screen)
 //   enable        in   1 while the game is in PLAY (judging on)
 //   pos           in   song position in ticks (from beat_counter)
 //   fret_press    in   1-clock pulse per lane when a fret goes down
@@ -39,7 +39,6 @@
 //   cand_word     in   that ROM's output (valid 1 clock after cand_row)
 //   hit_mask      out  1-clock pulse, bit per lane hit
 //   miss_mask     out  1-clock pulse, bit per lane missed (when window closes)
-//   wrong_press     out  1-clock pulse
 //   flag_we/addr/data  out  write to hit_flags so hit notes disappear
 // ============================================================================
 module hit_checker #(
@@ -51,14 +50,10 @@ module hit_checker #(
     input  wire        enable,
     input  wire [14:0] pos,
     input  wire [3:0]  fret_press,
-
     output wire [9:0]  cand_row,
     input  wire [10:0] cand_word,
-
     output reg  [3:0]  hit_mask,
     output reg  [3:0]  miss_mask,
-    output reg         wrong_press,
-
     output reg         flag_we,
     output reg  [9:0]  flag_addr,
     output reg  [3:0]  flag_data
@@ -82,9 +77,6 @@ module hit_checker #(
     // at once.
     wire [3:0] hits_now = fret_press & cand_notes & ~done & {4{in_window & enable}};
 
-    // every press that did not hit something is a wrong press
-    wire wrong_now = |(fret_press & ~hits_now);
-
     reg        in_window_q;   // in_window one clock ago (to see it close)
     reg [8:0]  slot_q;        // slot one clock ago (to see it change)
 
@@ -92,7 +84,6 @@ module hit_checker #(
         // pulses default to 0
         hit_mask  <= 4'b0000;
         miss_mask <= 4'b0000;
-        wrong_press <= 1'b0;
         flag_we   <= 1'b0;
 
         if (rst || clear) begin
@@ -114,8 +105,6 @@ module hit_checker #(
                     flag_addr <= cand_row;
                     flag_data <= done | hits_now;
                 end
-                wrong_press <= wrong_now;
-
                 // ---- window just closed: anything left over is a miss ----
                 if (in_window_q && !in_window)
                     miss_mask <= cand_notes & ~done;

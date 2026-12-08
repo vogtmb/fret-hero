@@ -31,19 +31,17 @@
 //
 // WHAT IS DRAWN (back to front)
 //   lanes -> lane edges -> hit line -> fret markers -> notes
-//   Notes already hit (hit_flags) are skipped. Notes that got past the hit
-//   line without being hit are drawn dim.
+//   Notes already hit (hit_flags) are not drawn.
 //
 // PORTS
 //   x, y         in   pixel being drawn
 //   show         in   1 = draw the highway (0 on menu screens: background only)
 //   pos          in   song position in ticks, held steady for the whole frame
 //   row_addr     out  chart row this scanline shows (to chart ROM + hit_flags)
-//   row_word     in   chart word for that row
-//   row_flags    in   hit flags for that row (bit per lane)
+//   row_word     in   chart word for that row (one clock later)
+//   row_flags    in   hit flags for that row (bit per lane, one clock later)
 //   fret         in   frets held, by lane (lights the fret markers)
 //   flash        in   lanes that were just hit (marker flashes white)
-//   on_highway   out  1 = this pixel is inside the visible highway
 //   rgb          out  pixel color {R,G,B}, combinational
 // ============================================================================
 module note_renderer #(
@@ -72,15 +70,11 @@ module note_renderer #(
     input  wire [9:0]  y,
     input  wire        show,
     input  wire [14:0] pos,
-
     output wire [9:0]  row_addr,
     input  wire [10:0] row_word,
     input  wire [3:0]  row_flags,
-
     input  wire [3:0]  fret,
     input  wire [3:0]  flash,
-
-    output wire        on_highway,
     output reg  [23:0] rgb
 );
     // ------------------------------------------------------------------
@@ -103,7 +97,6 @@ module note_renderer #(
     reg        in_highway;
     reg [1:0]  lane;
     reg [9:0]  lane_x;       // 0 .. LANE_W-1
-
     always @(*) begin
         in_highway = (x >= HWY_X0) && (x < HWY_X0 + 4*LANE_W);
         if (x < HWY_X0 + LANE_W) begin
@@ -121,14 +114,11 @@ module note_renderer #(
         end
     end
 
-    assign on_highway = show && in_highway;
-
     // ------------------------------------------------------------------
     // Step 3: everything about this pixel's lane. The chart word holds one
     // note bit per lane in bits 7..10, so lane L's bit is row_word[7 + L].
     // ------------------------------------------------------------------
     reg [23:0] lane_color;
-
     always @(*) begin
         case (lane)
             2'd0:    lane_color = COL_GREEN;
@@ -143,13 +133,10 @@ module note_renderer #(
     wire lane_fret  = fret[lane];
     wire lane_flash = flash[lane];
 
-    // dim = color / 8, half = color / 2 (shift each 8-bit channel right)
-    wire [23:0] lane_dim  = { 3'b000, lane_color[23:19],
-                              3'b000, lane_color[15:11],
-                              3'b000, lane_color[7:3] };
-    wire [23:0] lane_half = { 1'b0, lane_color[23:17],
-                              1'b0, lane_color[15:9],
-                              1'b0, lane_color[7:1] };
+    // dim lane background = color / 8 (shift each 8-bit channel right 3)
+    wire [23:0] lane_dim = { 3'b000, lane_color[23:19],
+                             3'b000, lane_color[15:11],
+                             3'b000, lane_color[7:3] };
 
     // ------------------------------------------------------------------
     // Step 4: yes/no questions about this pixel
@@ -166,44 +153,29 @@ module note_renderer #(
                         (y >= HIT_Y - FRET_HALF_H + FRET_BORDER) &&
                         (y <  HIT_Y + FRET_HALF_H - FRET_BORDER);
 
-    // ---- note: a box around o = 16 with its four corners nipped off ----
-    wire box_x   = (lane_x >= NOTE_MARGIN) && (lane_x < LANE_W - NOTE_MARGIN);
-    wire box_o   = (o >= 5'd16 - NOTE_HALF_H) && (o < 5'd16 + NOTE_HALF_H);
-    wire near_lr = (lane_x < NOTE_MARGIN + 2) || (lane_x >= LANE_W - NOTE_MARGIN - 2);
-    wire near_tb = (o < 5'd16 - NOTE_HALF_H + 2) || (o >= 5'd16 + NOTE_HALF_H - 2);
-    wire corner  = near_lr && near_tb;
-    wire in_note = has_note && !was_hit && box_x && box_o && !corner;
-
-    // bright "gem" in the middle of the note
-    wire in_gem  = (lane_x >= NOTE_MARGIN + 18) && (lane_x < LANE_W - NOTE_MARGIN - 18) &&
-                   (o >= 5'd12) && (o < 5'd20);
-
-    // a note that slid past the fret marker without being hit
-    wire past_line = (y >= HIT_Y + FRET_HALF_H);
+    // note: a 60 x 20 pixel box centered in its 32-pixel row band (o = 16),
+    // skipped once it has been hit
+    wire in_note = has_note && !was_hit &&
+                   (lane_x >= NOTE_MARGIN) && (lane_x < LANE_W - NOTE_MARGIN) &&
+                   (o >= 5'd16 - NOTE_HALF_H) && (o < 5'd16 + NOTE_HALF_H);
 
     // ------------------------------------------------------------------
     // Step 5: pick the color. Later "if"s overwrite earlier ones (layers).
     // ------------------------------------------------------------------
     always @(*) begin
         rgb = COL_BG;
-
         if (show && in_highway) begin
             rgb = lane_dim;                                    // lane
             if (on_edge)    rgb = COL_EDGE;                    // lane edges
             if (on_hitline) rgb = COL_WHITE;                   // hit line
-
             if (in_fret) begin                                 // fret marker
                 if (in_fret_fill)
                     rgb = lane_flash ? COL_WHITE :
                           lane_fret  ? lane_color : COL_FRET_OFF;
                 else
-                    rgb = (lane_flash || lane_fret) ? COL_WHITE : lane_color;
+                    rgb = lane_color;                          // outline
             end
-
-            if (in_note) begin                                 // note
-                if (past_line) rgb = lane_half;                // missed: dim
-                else           rgb = in_gem ? COL_WHITE : lane_color;
-            end
+            if (in_note)    rgb = lane_color;                  // note
         end
     end
 endmodule

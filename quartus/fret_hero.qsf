@@ -1,6 +1,6 @@
 # ============================================================================
 # Generated with AI assistance (Claude, Anthropic); see Citations on the project wiki.
-# fret_hero.qsf -- Quartus project settings and pin assignments (version 3)
+# fret_hero.qsf -- Quartus project settings and pin assignments
 #
 # PIN LOCATIONS: written from the DE1-SoC user manual pin tables, no Terasic
 # DE1_SoC.qsf was available to copy from. Before the first compile, spot-check
@@ -29,16 +29,11 @@ set_global_assignment -name VERILOG_FILE ../rtl/hit_checker.v
 set_global_assignment -name VERILOG_FILE ../rtl/score_logic.v
 set_global_assignment -name VERILOG_FILE ../rtl/game_fsm.v
 set_global_assignment -name VERILOG_FILE ../rtl/bin2bcd.v
-set_global_assignment -name VERILOG_FILE ../rtl/divider.v
 set_global_assignment -name VERILOG_FILE ../rtl/seven_seg.v
-set_global_assignment -name VERILOG_FILE ../rtl/i2c_config.v
-set_global_assignment -name VERILOG_FILE ../rtl/audio_dac_if.v
-set_global_assignment -name VERILOG_FILE ../rtl/tone_gen.v
 set_global_assignment -name VERILOG_FILE ../rtl/font_rom.v
 set_global_assignment -name VERILOG_FILE ../rtl/text_overlay.v
 set_global_assignment -name VERILOG_FILE ../rtl/rock_meter_draw.v
 set_global_assignment -name VERILOG_FILE ../rtl/note_renderer.v
-set_global_assignment -name VERILOG_FILE ../rtl/bg_decor.v
 set_global_assignment -name VERILOG_FILE ../rtl/fret_hero_core.v
 set_global_assignment -name SDC_FILE fret_hero.sdc
 
@@ -171,15 +166,3 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_HS
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_VS
 
 # ---- audio codec (WM8731) ----
-set_location_assignment PIN_G7 -to AUD_XCK
-set_location_assignment PIN_H7 -to AUD_BCLK
-set_location_assignment PIN_H8 -to AUD_DACLRCK
-set_location_assignment PIN_J7 -to AUD_DACDAT
-set_location_assignment PIN_J12 -to FPGA_I2C_SCLK
-set_location_assignment PIN_K12 -to FPGA_I2C_SDAT
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to AUD_XCK
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to AUD_BCLK
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to AUD_DACLRCK
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to AUD_DACDAT
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to FPGA_I2C_SCLK
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to FPGA_I2C_SDAT

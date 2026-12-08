@@ -1,6 +1,6 @@
 // ============================================================================
 // Generated with AI assistance (Claude, Anthropic); see Citations on the project wiki.
-// clock_gen.v  --  Fret Hero clock generation (STAGE 1 VERSION)
+// clock_gen.v  --  Fret Hero clock generation 
 // ----------------------------------------------------------------------------
 // PURPOSE
 //   Turns the board's 50 MHz oscillator into the 25 MHz "pixel clock" that
@@ -11,17 +11,14 @@
 //   A single flip-flop that toggles on every rising edge of the 50 MHz clock.
 //   Toggling once per 20 ns gives a full period of 40 ns = 25 MHz.
 //
-// WHY THIS IS TEMPORARY
-//   In stage 5 (audio) we also need a 12.288 MHz clock for the WM8731 codec,
-//   which cannot be made by simple division. At that point the INSIDE of this
-//   module is replaced by a Quartus PLL IP. The port list stays the same, so
-//   nothing else in the design has to change.
+// WHY NO PLL
+//   25 MHz is exactly half of 50 MHz, so one flip-flop is enough. The whole
+//   design runs on this ONE clock.
 //
 // PORTS
 //   clk_50  in   50 MHz board oscillator (CLOCK_50)
 //   clk_25  out  25 MHz pixel clock; ALL video and game logic runs on this
-//   locked  out  high once clk_25 is stable (always 1 here; the PLL version
-//                will drive it for real, so downstream logic already uses it)
+//   locked  out  always 1 (kept so a PLL could be swapped in later)
 //
 // NOTE: there is deliberately NO reset on the divider. The rest of the design
 //   uses synchronous resets, which only work while the clock is running. If

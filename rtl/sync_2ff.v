@@ -11,15 +11,12 @@
 //   before anything else looks at it. This is the standard fix.
 //
 // USE
-//   Every signal that comes from outside the clock domain (KEY, SW, and later
-//   anything crossing between the video and audio clocks) goes through one of
-//   these before any logic uses it.
+//   Every signal that comes from outside the chip (the KEY buttons and the
+//   SW switches) goes through one of these before any logic uses it.
 //
 // PARAMETERS
 //   WIDTH  number of independent bits to synchronize.
 //          NOTE: only safe for bits that do not need to change together.
-//          (A multi-bit NUMBER crossing clock domains needs cdc_handshake,
-//          added in stage 5.)
 //
 // PORTS
 //   clk    in   destination clock

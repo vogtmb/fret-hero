@@ -13,16 +13,15 @@ vlib work
 # ---- compile the design ----
 foreach f {clock_gen sync_2ff edge_detect vga_sync beat_counter
            chart_rom song_info hit_flags hit_checker score_logic
-           game_fsm bin2bcd divider seven_seg i2c_config
-           audio_dac_if tone_gen font_rom text_overlay
-           rock_meter_draw note_renderer bg_decor fret_hero_core} {
+           game_fsm bin2bcd seven_seg font_rom text_overlay
+           rock_meter_draw note_renderer fret_hero_core} {
     vlog ../rtl/$f.v
 }
 vlog ../quartus/DE1_SoC_top_base.v
 
 # ---- compile and run each testbench ----
 foreach tb {tb_vga_sync tb_beat_counter tb_hit_checker tb_score_logic
-            tb_game_fsm tb_i2c_config tb_audio_dac_if tb_bin2bcd tb_divider} {
+            tb_game_fsm tb_bin2bcd} {
     vlog $tb.v
     vsim -onfinish stop work.$tb
     run -all

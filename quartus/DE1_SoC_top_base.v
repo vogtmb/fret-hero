@@ -30,15 +30,7 @@ module DE1_SoC_top_base (
     output wire        VGA_VS,
     output wire        VGA_CLK,      // pixel clock for the ADV7123 video DAC
     output wire        VGA_BLANK_N,  // 0 = DAC outputs black
-    output wire        VGA_SYNC_N,   // sync-on-green; unused, held low
-
-    output wire        AUD_XCK,      // codec master clock, 12.5 MHz
-    output wire        AUD_BCLK,     // bit clock
-    output wire        AUD_DACLRCK,  // left/right clock
-    output wire        AUD_DACDAT,   // serial audio data to the DAC
-
-    output wire        FPGA_I2C_SCLK,
-    inout  wire        FPGA_I2C_SDAT
+    output wire        VGA_SYNC_N    // sync-on-green; unused, held low
 );
 
     wire clk_25;
@@ -49,12 +41,6 @@ module DE1_SoC_top_base (
         .clk_25 (clk_25),
         .locked (unused_locked)
     );
-
-    // I2C data is "open drain": a device may pull the wire low or let go of
-    // it, but never drives it high (a resistor on the board pulls it up).
-    // 1'bz means "let go".
-    wire i2c_sda_oe;
-    assign FPGA_I2C_SDAT = i2c_sda_oe ? 1'b0 : 1'bz;
 
     fret_hero_core u_core (
         .clk         (clk_25),
@@ -67,14 +53,6 @@ module DE1_SoC_top_base (
         .vga_hs      (VGA_HS),
         .vga_vs      (VGA_VS),
         .vga_blank_n (VGA_BLANK_N),
-
-        .aud_xck     (AUD_XCK),
-        .aud_bclk    (AUD_BCLK),
-        .aud_daclrck (AUD_DACLRCK),
-        .aud_dacdat  (AUD_DACDAT),
-        .i2c_scl     (FPGA_I2C_SCLK),
-        .i2c_sda_oe  (i2c_sda_oe),
-        .i2c_sda_in  (FPGA_I2C_SDAT),
 
         .ledr        (LEDR),
         .hex0        (HEX0),
