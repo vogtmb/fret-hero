@@ -225,17 +225,9 @@ On the title screen, the song clock, the judging, the score and the hit flags ar
 
 ### 3.12 Why everything runs on one 25 MHz clock
 
-At the demo, Dr. Jamieson asked why we did not run the game logic at 50 MHz and only the VGA at 25 MHz. Here is the reasoning behind running everything at 25 MHz.
+At the demo, Dr. Jamieson asked why we did not run the game logic at 50 MHz and only the VGA at 25 MHz.
 
-**The screen sets the clock.** At 640 × 480 the monitor needs a new pixel every 40 ns, so the VGA side has to run at 25 MHz. We have no stored picture: `note_renderer` works out each pixel's color from the song position, the chart ROM and `hit_flags` at the moment the pixel is sent. So most of the design is tied to the pixel clock.
-
-**The game logic does not need more speed.** The fastest thing the game counts is ticks, and at 200 BPM that is only about 427 ticks per second. The tightest hit window is ±47 ms, and one 25 MHz clock is 40 ns, about a million times smaller. Running the judging at 50 MHz would measure presses to 20 ns instead of 40 ns, which no player could feel. The slowest jobs are also short: `bin2bcd` takes about 11 clocks (0.44 µs) and wiping `hit_flags` takes 41 µs.
-
-**Two clocks would cost more than they give.** If the logic ran at 50 MHz, every signal the renderer reads from it (the song position, the hit flags, the counts, the rock meter and the game state) would cross between two clock domains. Because 25 MHz is made from 50 MHz, Quartus could still check those paths, but each crossing is one more place where a value can be caught while it changes. Every path would also have to finish in 20 ns instead of 40 ns. With one clock, every flip-flop updates on the same edge, so the screen and the judging always see the same song position, and the Timing Analyzer checks one clock against itself.
-
-**When 50 MHz would make sense.** A faster logic clock helps when the logic has more work per pixel than one clock allows, for example reading several memory words for each pixel, or a game that has to finish a long calculation inside one frame. Our design does one ROM read per screen line and one judgment per clock, so it never needed the extra speed.
-
-**What we would change.** We make 25 MHz by toggling a flip-flop at 50 MHz (`clock_gen.v`). It is simple and exact, but the clock then comes out of logic instead of a dedicated clock circuit. A PLL, which the board has six of, is the more standard way to make a clock and is what we would use in a larger design. `clock_gen` already has a `locked` output so a PLL can be swapped in without changing the rest of the design.
+The VGA output has to run at 25 MHz, and the game logic does not need to be any faster: the game only counts a few hundred ticks per second, so a faster clock would not change how it plays. The code would also barely change. The game modules would be the same, and only the clock-rate setting (`CLK_HZ`) in `beat_counter` would be different. Using one clock for everything keeps the design simpler, because signals never have to cross between two clocks.
 
 ---
 
@@ -346,7 +338,9 @@ The key decision was to drive everything from one song-position counter. The ren
 
 **Full demo (2:53):** [Fret Hero demo on YouTube](https://youtube.com/shorts/UIwFS818U9Q). It shows the reset and title screen, three songs won, and Flight of the Bumblebee lost. Long stretches of play are sped up 5×.
 
-*These videos were recorded before we removed the sound, so the melody can be heard. The final version is silent; see [4.6](#46-why-the-final-version-has-no-sound).*
+**Demo with sound (earlier version):** [Fret Hero demo on YouTube](https://youtube.com/shorts/npopjniJcqc). Recorded with the earlier version, so the melody plays along with the game.
+
+*Some of these videos were recorded before we removed the sound, so the melody can be heard. The final version is silent; see [4.6](#46-why-the-final-version-has-no-sound).*
 
 [![Fret Hero full demo](https://img.youtube.com/vi/UIwFS818U9Q/0.jpg)](https://youtube.com/shorts/UIwFS818U9Q)
 
