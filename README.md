@@ -142,7 +142,7 @@ ROM word (11 bits): `[10]` blue, `[9]` yellow, `[8]` red, `[7]` green (1 = note 
 ## Differences from the original plan
 
 - **No PLL.** The 25 MHz clock is CLOCK_50 divided by 2. With one clock there are no clock-domain crossings.
-- **No audio.** We considered adding sound, but it was too big a task for this project. It is something we can add in the future.
+- **No audio.** An earlier version played each melody through the board's WM8731 audio chip (you can hear it in the demo videos). We removed it because it needed I2C setup and an I2S stream to a separate chip that we could not test or explain as fully as the rest. See section 4.6 of the report.
 - **Ticks per row is fixed at 32**, because the renderer maps 1 tick to 1 pixel.
 - **Notes are on the 8th-note grid** (even rows).
 - **Song tempo and length** come from a generated module (`song_info.v`) instead of a header word in the ROM.

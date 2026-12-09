@@ -223,6 +223,20 @@ On the title screen, the song clock, the judging, the score and the hit flags ar
 - **Add a feature.** Scoring rules go in `score_logic.v`. A new screen needs a state in `game_fsm.v` and its text in `text_overlay.v`.
 - **Test a change.** Run `do run_all.do` from the `sim` folder in Questa or ModelSim before compiling.
 
+### 3.12 Why everything runs on one 25 MHz clock
+
+At the demo, Dr. Jamieson asked why we did not run the game logic at 50 MHz and only the VGA at 25 MHz. Here is the reasoning behind running everything at 25 MHz.
+
+**The screen sets the clock.** At 640 × 480 the monitor needs a new pixel every 40 ns, so the VGA side has to run at 25 MHz. We have no stored picture: `note_renderer` works out each pixel's color from the song position, the chart ROM and `hit_flags` at the moment the pixel is sent. So most of the design is tied to the pixel clock.
+
+**The game logic does not need more speed.** The fastest thing the game counts is ticks, and at 200 BPM that is only about 427 ticks per second. The tightest hit window is ±47 ms, and one 25 MHz clock is 40 ns, about a million times smaller. Running the judging at 50 MHz would measure presses to 20 ns instead of 40 ns, which no player could feel. The slowest jobs are also short: `bin2bcd` takes about 11 clocks (0.44 µs) and wiping `hit_flags` takes 41 µs.
+
+**Two clocks would cost more than they give.** If the logic ran at 50 MHz, every signal the renderer reads from it (the song position, the hit flags, the counts, the rock meter and the game state) would cross between two clock domains. Because 25 MHz is made from 50 MHz, Quartus could still check those paths, but each crossing is one more place where a value can be caught while it changes. Every path would also have to finish in 20 ns instead of 40 ns. With one clock, every flip-flop updates on the same edge, so the screen and the judging always see the same song position, and the Timing Analyzer checks one clock against itself.
+
+**When 50 MHz would make sense.** A faster logic clock helps when the logic has more work per pixel than one clock allows, for example reading several memory words for each pixel, or a game that has to finish a long calculation inside one frame. Our design does one ROM read per screen line and one judgment per clock, so it never needed the extra speed.
+
+**What we would change.** We make 25 MHz by toggling a flip-flop at 50 MHz (`clock_gen.v`). It is simple and exact, but the clock then comes out of logic instead of a dedicated clock circuit. A PLL, which the board has six of, is the more standard way to make a clock and is what we would use in a larger design. `clock_gen` already has a `locked` output so a PLL can be swapped in without changing the rest of the design.
+
 ---
 
 ## 4. Results
@@ -300,9 +314,23 @@ Along the way we changed the design to make it simpler and easier to check:
 - **No separate clearing state.** The hit flags are wiped while the title screen is showing, which saved a state in the FSM.
 - **Fewer features.** We kept the game to what we could test fully and explain line by line, and dropped extras such as a score multiplier.
 
-We considered adding sound, but it was too big a task for this project. It is something we can add in the future.
+We also removed the sound; Section 4.6 explains why.
 
 We also moved from the DE2-115 in our proposal to the DE1-SoC. It has a VGA port and the same kind of FPGA, so the design carried over.
+
+### 4.6 Why the final version has no sound
+
+The demo videos in [Section 6](#6-pictures-and-video) were recorded with an earlier version that played each song's melody, so you can hear music in them. The final version has no sound.
+
+The sound did not come from the FPGA. It came from a separate chip on the board, the Wolfson WM8731 audio codec. The FPGA has to set the chip up and then feed it numbers, and that took three extra modules:
+
+- `i2c_config` wrote eight of the chip's control registers over I²C, a two-wire bus where the data line is shared and the chip has to answer each byte.
+- `tone_gen` turned each chart row's note into a sine wave.
+- `audio_dac_if` sent the samples to the chip bit by bit in I²S format, with three extra clocks the chip needs.
+
+This was the part of the project we understood least. The register values and the bit formats come from the chip's datasheet, not from anything we had built in class. Our testbenches could only check that the FPGA sent the bits we intended. They could not tell us whether the chip accepted them, so when the sound was wrong, the only thing we could check was what came out of the speakers. We decided to remove the audio and keep a design we could explain and test fully.
+
+Removing it also made the design smaller: three ROM copies became two, and the I²C pins, the tri-state data line and two testbenches went away. The charts still store each row's note from the sheet music, so sound could be added back later.
 
 ---
 
@@ -317,6 +345,8 @@ The key decision was to drive everything from one song-position counter. The ren
 ## 6. Pictures and Video
 
 **Full demo (2:53):** [Fret Hero demo on YouTube](https://youtube.com/shorts/UIwFS818U9Q). It shows the reset and title screen, three songs won, and Flight of the Bumblebee lost. Long stretches of play are sped up 5×.
+
+*These videos were recorded before we removed the sound, so the melody can be heard. The final version is silent; see [4.6](#46-why-the-final-version-has-no-sound).*
 
 [![Fret Hero full demo](https://img.youtube.com/vi/UIwFS818U9Q/0.jpg)](https://youtube.com/shorts/UIwFS818U9Q)
 
