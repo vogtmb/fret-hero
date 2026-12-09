@@ -25,7 +25,7 @@ CHART TEXT FORMAT
     lane columns (green red yellow blue):
         -   nothing
         x   a note
-    pitch (the melody the speaker plays on this row):
+    pitch (the sheet-music note on this row; for reference only):
         C4, F#3, Bb4 ...   start a new note (C4 = middle C)
         .                  keep holding the previous note
         REST               silence

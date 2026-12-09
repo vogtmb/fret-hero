@@ -12,8 +12,8 @@
 //   [9]     yellow note
 //   [8]     red note
 //   [7]     green note          so word[7 + L] = "lane L has a note"
-//   [6:0]   melody pitch written by the chart tool. Not used by the
-//           hardware yet; it is there so sound can be added later.
+//   [6:0]   the row's sheet-music pitch, kept for reference. The
+//           hardware ignores it, so Quartus removes these bits.
 //
 // TIMING
 //   Synchronous read: q shows the word for 'addr' ONE CLOCK after addr

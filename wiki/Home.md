@@ -124,7 +124,7 @@ BPM 100
 x - - -  C4      note in the green lane
 ```
 
-Our script `tools/chart2mif.py` checks the charts and packs each row into an 11-bit word. Bits 10–7 are the blue, yellow, red and green notes, so "lane L has a note" is `word[7 + L]`. Bits 6–0 hold a melody pitch for each row, so sound can be added later; the hardware does not read them yet. All four songs share one 4,096-word ROM, addressed by `{song, row}`.
+Our script `tools/chart2mif.py` checks the charts and packs each row into an 11-bit word. Bits 10–7 are the blue, yellow, red and green notes, so "lane L has a note" is `word[7 + L]`. Bits 6–0 hold the row's note name from the sheet music, kept for reference; the hardware ignores them. All four songs share one 4,096-word ROM, addressed by `{song, row}`.
 
 We use two copies of the ROM, because the renderer and the hit checker each read a different row at the same time.
 
@@ -220,7 +220,6 @@ On the title screen, the song clock, the judging, the score and the hit flags ar
 - **More than four songs.** Widen the 2-bit song number in `fret_hero_core.v`, `chart_rom.v` and `song_info.v`, and give the script more charts.
 - **Change the difficulty.** Edit `HIT_WINDOW`, `ROCK_HIT` and `ROCK_MISS` at the top of `fret_hero_core.v`.
 - **Change colors or sizes.** Edit the parameters at the top of `note_renderer.v` and `rock_meter_draw.v`.
-- **Add sound.** Every chart row already stores a melody pitch in bits 6–0. Playing it would need three new parts: an I²C controller to set up the board's WM8731 audio chip, an I²S interface to stream samples to it, and a tone generator that turns a pitch into a sine wave.
 - **Add a feature.** Scoring rules go in `score_logic.v`. A new screen needs a state in `game_fsm.v` and its text in `text_overlay.v`.
 - **Test a change.** Run `do run_all.do` from the `sim` folder in Questa or ModelSim before compiling.
 
@@ -301,7 +300,7 @@ Along the way we changed the design to make it simpler and easier to check:
 - **No separate clearing state.** The hit flags are wiped while the title screen is showing, which saved a state in the FSM.
 - **Fewer features.** We kept the game to what we could test fully and explain line by line, and dropped extras such as a score multiplier.
 
-We considered adding sound, but it was too big a task for this project. It is something we can add in the future (see [Extending the project](#311-extending-the-project)).
+We considered adding sound, but it was too big a task for this project. It is something we can add in the future.
 
 We also moved from the DE2-115 in our proposal to the DE1-SoC. It has a VGA port and the same kind of FPGA, so the design carried over.
 
@@ -329,8 +328,6 @@ The key decision was to drive everything from one song-position counter. The ren
 | Für Elise | Won | [Watch](https://youtube.com/shorts/AllzN-CEcxc) |
 | In the Hall of the Mountain King | Won | [Watch](https://youtube.com/shorts/1idiD9AlPDw) |
 | Flight of the Bumblebee | Lost (rock meter emptied) | [Watch](https://youtube.com/shorts/s7X12LpU_bw) |
-
-The videos have no sound because the game does not play audio.
 
 <img src="https://github.com/user-attachments/assets/cd7d0d79-e0cd-4acc-9966-3c0c9f8af54b" alt="Gameplay: notes scrolling down the four lanes during Ode to Joy" width="300"> <img src="https://github.com/user-attachments/assets/a9349770-7faf-46c4-9ae8-efda6b51f7b8" alt="Gameplay during In the Hall of the Mountain King" width="300">
 

@@ -73,7 +73,7 @@ In ModelSim/Questa: `cd sim`, then `do run_all.do`. Six testbenches each print `
 
 **One counter runs the game.** `beat_counter` holds the song position `pos` in ticks: 32 ticks per chart row, one row per 16th note. Tempo comes from a fractional divider: add BPM x 32 every clock, and count a tick each time the sum passes 25,000,000 x 15. The picture and the judging both read `pos`, so they cannot drift apart.
 
-**The chart is a ROM.** Each 11-bit word is one row: one note bit per lane (bits 7 to 10). Bits 0 to 6 hold a melody pitch for each row, so sound can be added later; the hardware does not read them yet. Two copies of the ROM let the renderer and the judge each read a different row at once.
+**The chart is a ROM.** Each 11-bit word is one row: one note bit per lane (bits 7 to 10). Bits 0 to 6 hold the row's note name from the sheet music, kept for reference; the hardware ignores them and Quartus removes them. Two copies of the ROM let the renderer and the judge each read a different row at once.
 
 **There is no framebuffer.** Notes move 1 pixel per tick, so a pixel d lines above the hit line shows the chart d ticks in the future. For each scanline `note_renderer` computes `p = pos + 16 + HIT_Y - y`; `p / 32` is the chart row that line shows, and `p mod 32` is how far through the row. It reads that row from the ROM and colors the pixels. A small RAM (`hit_flags`) records which notes were hit so they stop being drawn; it is wiped on the title screen.
 
@@ -112,7 +112,7 @@ Screen layout and colors are parameters in `note_renderer.v` and `rock_meter_dra
 ```
 BPM 100
 # G R Y B  pitch
-- - x -  E4          note in the yellow lane (the pitch column is kept but unused)
+- - x -  E4          note in the yellow lane (the pitch column is the sheet-music note, for reference)
 - - - -  .           empty row
 x - - -  C4          green note
 - - - -  REST        silence
@@ -128,7 +128,7 @@ python3 tools/chart2mif.py charts/song0.txt charts/song1.txt charts/song2.txt ch
 
 This rewrites `data/charts.mem`, `data/charts.mif` and `rtl/song_info.v`. Then recompile. The tool needs all four charts, in title-screen order. Song names on the title screen are text in `rtl/text_overlay.v`. Music written in 16th notes (Fur Elise, Bumblebee) uses two chart rows per 16th and a BPM line of double the musical tempo, because notes must sit on even rows. `tools/make_song_charts.py` regenerates the four built-in charts from short note lists, and overwrites any hand edits to them. `tools/make_tables.py` regenerates the font table.
 
-ROM word (11 bits): `[10]` blue, `[9]` yellow, `[8]` red, `[7]` green (1 = note in that lane), `[6:0]` pitch (unused by the hardware).
+ROM word (11 bits): `[10]` blue, `[9]` yellow, `[8]` red, `[7]` green (1 = note in that lane), `[6:0]` sheet-music pitch (ignored by the hardware).
 
 ## Troubleshooting
 
@@ -142,10 +142,10 @@ ROM word (11 bits): `[10]` blue, `[9]` yellow, `[8]` red, `[7]` green (1 = note 
 ## Differences from the original plan
 
 - **No PLL.** The 25 MHz clock is CLOCK_50 divided by 2. With one clock there are no clock-domain crossings.
-- **No audio.** We considered adding sound, but it was too big a task for this project. It can be added in the future: the charts already store a melody pitch for every row.
+- **No audio.** We considered adding sound, but it was too big a task for this project. It is something we can add in the future.
 - **Ticks per row is fixed at 32**, because the renderer maps 1 tick to 1 pixel.
 - **Notes are on the 8th-note grid** (even rows).
 - **Song tempo and length** come from a generated module (`song_info.v`) instead of a header word in the ROM.
 - **`game_fsm`** uses the two-block FSM style.
-- **Stretch goals dropped to keep the design explainable:** Star Power, sustain notes, the GPIO strum button and recorded audio from the HPS.
+- **Stretch goals dropped to keep the design explainable:** Star Power, sustain notes and the GPIO strum button.
 - The melodies were written from memory and the lanes assigned automatically; check both by ear.
