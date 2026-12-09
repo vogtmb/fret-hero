@@ -312,7 +312,7 @@ We also moved from the DE2-115 in our proposal to the DE1-SoC. It has a VGA port
 
 ### 4.6 Why the final version has no sound
 
-The demo videos in [Section 6](#6-pictures-and-video) were recorded with an earlier version that played each song's melody, so you can hear music in them. The final version has no sound.
+The "demo with sound" video in [Section 6](#6-pictures-and-video) was recorded with an earlier version that played each song's melody, so you can hear music in it. The other videos show the final version, which has no sound.
 
 The sound did not come from the FPGA. It came from a separate chip on the board, the Wolfson WM8731 audio codec. The FPGA has to set the chip up and then feed it numbers, and that took three extra modules:
 
@@ -338,9 +338,7 @@ The key decision was to drive everything from one song-position counter. The ren
 
 **Full demo (2:53):** [Fret Hero demo on YouTube](https://youtube.com/shorts/UIwFS818U9Q). It shows the reset and title screen, three songs won, and Flight of the Bumblebee lost. Long stretches of play are sped up 5×.
 
-**Demo with sound (earlier version):** [Fret Hero demo on YouTube](https://youtube.com/shorts/npopjniJcqc). Recorded with the earlier version, so the melody plays along with the game.
-
-*Some of these videos were recorded before we removed the sound, so the melody can be heard. The final version is silent; see [4.6](#46-why-the-final-version-has-no-sound).*
+**Demo with sound (earlier version):** [Fret Hero demo on YouTube](https://youtube.com/shorts/npopjniJcqc). Recorded with an earlier version that had sound, so the melody plays along with the game. The final version is silent; see [4.6](#46-why-the-final-version-has-no-sound).
 
 [![Fret Hero full demo](https://img.youtube.com/vi/UIwFS818U9Q/0.jpg)](https://youtube.com/shorts/UIwFS818U9Q)
 
